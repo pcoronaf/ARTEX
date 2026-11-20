@@ -26,8 +26,8 @@ RUN npm run build:static
 # to $TARGETARCH without QEMU.
 FROM --platform=$BUILDPLATFORM golang:1.26-bookworm AS build
 WORKDIR /src
-COPY go.mod go.sum ./
-RUN go mod download
+# Dependencies are vendored (vendor/), so this stage needs no network for Go
+# modules: go build uses -mod=vendor automatically when vendor/modules.txt exists.
 COPY . .
 # Reuse the frontend built above; build.sh skips its own frontend step.
 COPY --from=web /src/web/out ./server/webui/dist
